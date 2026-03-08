@@ -1,0 +1,166 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Manage Inquiries - Admin Dashboard{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="row">
+        <!-- Sidebar -->
+        <div class="col-md-3 col-lg-2 px-0">
+            <div class="dashboard-sidebar bg-dark text-white min-vh-100">
+                <div class="sidebar-header p-4">
+                    <h5 class="mb-0">Admin Dashboard</h5>
+                    <small>Welcome, {{ user.get_full_name|default:user.username }}</small>
+                </div>
+                <nav class="nav flex-column">
+                    <a class="nav-link text-white" href="{% url 'admin_dashboard' %}">
+                        <i class="fas fa-tachometer-alt me-2"></i>Dashboard
+                    </a>
+                    <a class="nav-link text-white" href="{% url 'admin_clients' %}">
+                        <i class="fas fa-users me-2"></i>Manage Clients
+                    </a>
+                    <a class="nav-link text-white" href="{% url 'admin_projects' %}">
+                        <i class="fas fa-building me-2"></i>Manage Projects
+                    </a>
+                    <a class="nav-link text-white" href="{% url 'admin_quotations' %}">
+                        <i class="fas fa-file-invoice me-2"></i>Quotations
+                    </a>
+                    <a class="nav-link text-white active bg-primary" href="{% url 'admin_inquiries' %}">
+                        <i class="fas fa-envelope me-2"></i>Inquiries
+                    </a>
+                    <a class="nav-link text-white" href="{% url 'profile' %}">
+                        <i class="fas fa-user-circle me-2"></i>Profile
+                    </a>
+                </nav>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="col-md-9 col-lg-10">
+            <div class="dashboard-content p-4">
+                <!-- Header -->
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h2>Manage Inquiries</h2>
+                </div>
+
+                <!-- Filters -->
+                <div class="card shadow-sm mb-4">
+                    <div class="card-body">
+                        <form method="get" class="row g-3">
+                            <div class="col-md-4">
+                                <label class="form-label">Filter by Status</label>
+                                <select name="status" class="form-select">
+                                    <option value="">All Status</option>
+                                    {% for status_value, status_label in status_choices %}
+                                    <option value="{{ status_value }}" {% if request.GET.status == status_value %}selected{% endif %}>
+                                        {{ status_label }}
+                                    </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-md-4 d-flex align-items-end">
+                                <button type="submit" class="btn btn-primary w-100">Apply Filter</button>
+                            </div>
+                            {% if request.GET.status %}
+                            <div class="col-md-4 d-flex align-items-end">
+                                <a href="{% url 'admin_inquiries' %}" class="btn btn-outline-secondary w-100">Clear Filter</a>
+                            </div>
+                            {% endif %}
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Inquiries Table -->
+                <div class="card shadow-sm">
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Name</th>
+                                        <th>Email</th>
+                                        <th>Phone</th>
+                                        <th>Subject</th>
+                                        <th>Status</th>
+                                        <th>Received</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for inquiry in inquiries %}
+                                    <tr class="{% if inquiry.status == 'new' %}table-warning{% endif %}">
+                                        <td>#{{ inquiry.id }}</td>
+                                        <td>{{ inquiry.name }}</td>
+                                        <td>{{ inquiry.email }}</td>
+                                        <td>{{ inquiry.phone }}</td>
+                                        <td>{{ inquiry.subject|truncatechars:30 }}</td>
+                                        <td>
+                                            <span class="badge {% if inquiry.status == 'new' %}bg-danger{% elif inquiry.status == 'read' %}bg-warning{% elif inquiry.status == 'replied' %}bg-info{% else %}bg-success{% endif %}">
+                                                {{ inquiry.get_status_display }}
+                                            </span>
+                                        </td>
+                                        <td>{{ inquiry.created_at|date:"M d, Y H:i" }}</td>
+                                        <td>
+                                            <a href="{% url 'admin_inquiry_detail' inquiry.id %}" class="btn btn-sm btn-outline-primary">
+                                                <i class="fas fa-eye"></i> View
+                                            </a>
+                                        </td>
+                                    </tr>
+                                    {% empty %}
+                                    <tr>
+                                        <td colspan="8" class="text-center py-4">
+                                            <i class="fas fa-envelope fa-3x text-muted mb-3"></i>
+                                            <h5>No Inquiries Found</h5>
+                                            <p class="text-muted">There are no inquiries to display.</p>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Pagination -->
+                        {% if inquiries.has_other_pages %}
+                        <nav aria-label="Page navigation" class="mt-4">
+                            <ul class="pagination justify-content-center">
+                                {% if inquiries.has_previous %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ inquiries.previous_page_number }}{% if request.GET.status %}&status={{ request.GET.status }}{% endif %}">
+                                        <span aria-hidden="true">&laquo;</span>
+                                    </a>
+                                </li>
+                                {% endif %}
+
+                                {% for num in inquiries.paginator.page_range %}
+                                    {% if inquiries.number == num %}
+                                    <li class="page-item active"><span class="page-link">{{ num }}</span></li>
+                                    {% elif num > inquiries.number|add:'-3' and num < inquiries.number|add:'3' %}
+                                    <li class="page-item">
+                                        <a class="page-link" href="?page={{ num }}{% if request.GET.status %}&status={{ request.GET.status }}{% endif %}">{{ num }}</a>
+                                    </li>
+                                    {% endif %}
+                                {% endfor %}
+
+                                {% if inquiries.has_next %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ inquiries.next_page_number }}{% if request.GET.status %}&status={{ request.GET.status }}{% endif %}">
+                                        <span aria-hidden="true">&raquo;</span>
+                                    </a>
+                                </li>
+                                {% endif %}
+                            </ul>
+                        </nav>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

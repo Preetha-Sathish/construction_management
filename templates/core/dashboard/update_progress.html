@@ -1,0 +1,153 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load crispy_forms_tags %}
+
+{% block title %}Update Progress - {{ project.name }}{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">Update Project Progress</h4>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-info mb-4">
+                        <i class="fas fa-info-circle me-2"></i>
+                        You are updating progress for project: <strong>{{ project.name }}</strong>
+                    </div>
+
+                    <!-- Current Progress Display -->
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <div class="card bg-light">
+                                <div class="card-body text-center">
+                                    <h6 class="text-muted">Current Status</h6>
+                                    <span class="badge {% if project.status == 'completed' %}bg-success{% elif project.status == 'in_progress' %}bg-primary{% elif project.status == 'on_hold' %}bg-warning{% else %}bg-secondary{% endif %} fs-6">
+                                        {{ project.get_status_display }}
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="card bg-light">
+                                <div class="card-body text-center">
+                                    <h6 class="text-muted">Current Progress</h6>
+                                    <h3 class="text-primary mb-0">{{ project.progress_percentage }}%</h3>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Update Form -->
+                    <form method="post" id="progressForm">
+                        {% csrf_token %}
+                        
+                        <div class="mb-4">
+                            <label class="form-label">New Status</label>
+                            {{ form.status|as_crispy_field }}
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label">New Progress Percentage</label>
+                            <div class="row align-items-center">
+                                <div class="col-md-8">
+                                    <input type="range" class="form-range" id="progressRange" 
+                                           name="{{ form.progress_percentage.html_name }}"
+                                           value="{{ form.progress_percentage.value|default:0 }}" 
+                                           min="0" max="100" step="1">
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="input-group">
+                                        <input type="number" class="form-control" id="progressInput" 
+                                               name="{{ form.progress_percentage.html_name }}"
+                                               value="{{ form.progress_percentage.value|default:0 }}" 
+                                               min="0" max="100">
+                                        <span class="input-group-text">%</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="progress mt-3" style="height: 20px;">
+                                <div class="progress-bar progress-bar-striped progress-bar-animated" 
+                                     id="progressPreview" 
+                                     role="progressbar" 
+                                     style="width: {{ form.progress_percentage.value|default:0 }}%;"
+                                     aria-valuenow="{{ form.progress_percentage.value|default:0 }}" 
+                                     aria-valuemin="0" 
+                                     aria-valuemax="100">
+                                    {{ form.progress_percentage.value|default:0 }}%
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label">Remarks (Optional)</label>
+                            <textarea class="form-control" name="remarks" rows="3" placeholder="Add any remarks about this update..."></textarea>
+                        </div>
+
+                        <div class="alert alert-warning">
+                            <i class="fas fa-exclamation-triangle me-2"></i>
+                            <strong>Note:</strong> The client will receive an email notification about this update.
+                        </div>
+
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <a href="{% if user.role == 'admin' %}{% url 'admin_projects' %}{% else %}{% url 'engineer_projects' %}{% endif %}" 
+                               class="btn btn-secondary me-md-2">
+                                Cancel
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save me-2"></i>Update Progress
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const progressRange = document.getElementById('progressRange');
+        const progressInput = document.getElementById('progressInput');
+        const progressPreview = document.getElementById('progressPreview');
+        
+        function updateProgress(value) {
+            progressPreview.style.width = value + '%';
+            progressPreview.textContent = value + '%';
+            progressPreview.setAttribute('aria-valuenow', value);
+            
+            // Update color based on value
+            if (value >= 75) {
+                progressPreview.className = 'progress-bar bg-success';
+            } else if (value >= 50) {
+                progressPreview.className = 'progress-bar bg-info';
+            } else if (value >= 25) {
+                progressPreview.className = 'progress-bar bg-warning';
+            } else {
+                progressPreview.className = 'progress-bar bg-danger';
+            }
+        }
+        
+        progressRange.addEventListener('input', function() {
+            progressInput.value = this.value;
+            updateProgress(this.value);
+        });
+        
+        progressInput.addEventListener('input', function() {
+            let value = parseInt(this.value) || 0;
+            value = Math.min(100, Math.max(0, value));
+            progressRange.value = value;
+            updateProgress(value);
+        });
+    });
+</script>
+{% endblock %}

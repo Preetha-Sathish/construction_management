@@ -1,0 +1,134 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Home - {{ SITE_NAME }}{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section bg-primary text-white py-5">
+    <div class="container">
+        <div class="row align-items-center min-vh-75">
+            <div class="col-lg-6 animate__animated animate__fadeInLeft">
+                <h1 class="display-3 fw-bold mb-4">Building Dreams Into Reality</h1>
+                <p class="lead mb-4">With over 20 years of experience in construction management, we deliver excellence in every project.</p>
+                <a href="{% url 'contact' %}" class="btn btn-light btn-lg me-3">Get Started</a>
+                <a href="{% url 'public_projects' %}" class="btn btn-outline-light btn-lg">View Projects</a>
+            </div>
+            <div class="col-lg-6 animate__animated animate__fadeInRight">
+                <img src="{% static 'images/bi.png' %}" alt="Construction" class="img-fluid rounded-3 shadow">
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Features Section -->
+<section class="features-section py-5">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="display-5 fw-bold">Why Choose Us</h2>
+            <p class="lead text-muted">We provide the best construction management services</p>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-4 animate__animated animate__fadeInUp">
+                <div class="card h-100 border-0 shadow-sm text-center p-4">
+                    <div class="feature-icon bg-primary text-white rounded-circle mx-auto mb-3">
+                        <i class="fas fa-hard-hat fa-3x p-3"></i>
+                    </div>
+                    <h3>Expert Team</h3>
+                    <p class="text-muted">Our team consists of experienced professionals dedicated to quality.</p>
+                </div>
+            </div>
+            <div class="col-md-4 animate__animated animate__fadeInUp" style="animation-delay: 0.2s;">
+                <div class="card h-100 border-0 shadow-sm text-center p-4">
+                    <div class="feature-icon bg-primary text-white rounded-circle mx-auto mb-3">
+                        <i class="fas fa-clock fa-3x p-3"></i>
+                    </div>
+                    <h3>On-Time Delivery</h3>
+                    <p class="text-muted">We pride ourselves on completing projects on schedule.</p>
+                </div>
+            </div>
+            <div class="col-md-4 animate__animated animate__fadeInUp" style="animation-delay: 0.4s;">
+                <div class="card h-100 border-0 shadow-sm text-center p-4">
+                    <div class="feature-icon bg-primary text-white rounded-circle mx-auto mb-3">
+                        <i class="fas fa-chart-line fa-3x p-3"></i>
+                    </div>
+                    <h3>Cost Effective</h3>
+                    <p class="text-muted">We provide the best value for your investment.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Featured Projects -->
+<section class="projects-section bg-light py-5">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="display-5 fw-bold">Featured Projects</h2>
+            <p class="lead text-muted">Some of our recent successful projects</p>
+        </div>
+        <div class="row g-4">
+            {% for project in featured_projects %}
+            <div class="col-md-4 animate__animated animate__fadeInUp">
+                <div class="card h-100 shadow-sm project-card">
+                    {% if project.images.all %}
+                        {% with primary_image=project.images.filter.first %}
+                            {% if primary_image %}
+                            <img src="{{ primary_image.image.url }}" class="card-img-top" alt="{{ project.name }}" style="height: 200px; object-fit: cover;">
+                            {% endif %}
+                        {% endwith %}
+                    {% else %}
+                        <img src="{% static 'images/project-placeholder.jpg' %}" class="card-img-top" alt="{{ project.name }}" style="height: 200px; object-fit: cover;">
+                    {% endif %}
+                    <div class="card-body">
+                        <h5 class="card-title">{{ project.name }}</h5>
+                        <p class="card-text text-muted">{{ project.description|truncatewords:20 }}</p>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="badge bg-success">Completed</span>
+                            <small class="text-muted">{{ project.location }}</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-12 text-center">
+                <p class="text-muted">No featured projects available.</p>
+            </div>
+            {% endfor %}
+        </div>
+        <div class="text-center mt-4">
+            <a href="{% url 'public_projects' %}" class="btn btn-primary btn-lg">View All Projects</a>
+        </div>
+    </div>
+</section>
+
+<!-- CTA Section -->
+<section class="cta-section bg-primary text-white py-5">
+    <div class="container text-center">
+        <h2 class="display-5 fw-bold mb-4">Ready to Start Your Project?</h2>
+        <p class="lead mb-4">Contact us today for a free consultation and quote</p>
+        <a href="{% url 'contact' %}" class="btn btn-light btn-lg">Get Free Quote</a>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .feature-icon {
+        width: 100px;
+        height: 100px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .min-vh-75 {
+        min-height: 75vh;
+    }
+    .project-card {
+        transition: transform 0.3s;
+    }
+    .project-card:hover {
+        transform: translateY(-10px);
+    }
+</style>
+{% endblock %}

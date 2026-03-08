@@ -1,0 +1,95 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}My Quotations - Client Dashboard{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="row">
+        <!-- Sidebar -->
+        <div class="col-md-3 col-lg-2 px-0">
+            <div class="dashboard-sidebar bg-dark text-white min-vh-100">
+                <div class="sidebar-header p-4">
+                    <h5 class="mb-0">Client Dashboard</h5>
+                    <small>Welcome, {{ user.get_full_name|default:user.username }}</small>
+                </div>
+                <nav class="nav flex-column">
+                    <a class="nav-link text-white" href="{% url 'client_dashboard' %}">
+                        <i class="fas fa-tachometer-alt me-2"></i>Dashboard
+                    </a>
+                    <a class="nav-link text-white" href="{% url 'client_projects' %}">
+                        <i class="fas fa-building me-2"></i>My Projects
+                    </a>
+                    <a class="nav-link text-white active bg-primary" href="{% url 'client_quotations' %}">
+                        <i class="fas fa-file-invoice me-2"></i>My Quotations
+                    </a>
+                    <a class="nav-link text-white" href="{% url 'client_request_quotation' %}">
+                        <i class="fas fa-plus-circle me-2"></i>Request Quotation
+                    </a>
+                    <a class="nav-link text-white" href="{% url 'profile' %}">
+                        <i class="fas fa-user-circle me-2"></i>Profile
+                    </a>
+                </nav>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="col-md-9 col-lg-10">
+            <div class="dashboard-content p-4">
+                <!-- Header -->
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h2>My Quotations</h2>
+                    <a href="{% url 'client_request_quotation' %}" class="btn btn-primary">
+                        <i class="fas fa-plus-circle me-2"></i>Request New Quotation
+                    </a>
+                </div>
+
+                <!-- Quotations List -->
+                <div class="row">
+                    {% for quotation in quotations %}
+                    <div class="col-12 mb-3">
+                        <div class="card shadow-sm">
+                            <div class="card-body">
+                                <div class="row align-items-center">
+                                    <div class="col-md-8">
+                                        <h5 class="card-title mb-2">{{ quotation.title }}</h5>
+                                        <p class="text-muted mb-2">{{ quotation.description|truncatechars:150 }}</p>
+                                        <div class="small text-muted">
+                                            <span class="me-3"><i class="fas fa-calendar"></i> Requested: {{ quotation.created_at|date:"M d, Y" }}</span>
+                                            <span class="me-3"><i class="fas fa-clock"></i> Valid Until: {{ quotation.valid_until|date:"M d, Y" }}</span>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4 text-md-end">
+                                        <h4 class="text-primary mb-2">${{ quotation.estimated_amount|floatformat:2 }}</h4>
+                                        <span class="badge {% if quotation.status == 'approved' %}bg-success{% elif quotation.status == 'pending' %}bg-warning{% elif quotation.status == 'rejected' %}bg-danger{% else %}bg-info{% endif %} mb-2">
+                                            {{ quotation.get_status_display }}
+                                        </span>
+                                        <br>
+                                        <a href="{% url 'client_quotation_detail' quotation.id %}" class="btn btn-outline-primary btn-sm">
+                                            <i class="fas fa-eye"></i> View Details
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div class="col-12 text-center py-5">
+                        <i class="fas fa-file-invoice fa-4x text-muted mb-3"></i>
+                        <h3>No Quotations Found</h3>
+                        <p class="text-muted">You haven't requested any quotations yet.</p>
+                        <a href="{% url 'client_request_quotation' %}" class="btn btn-primary">
+                            <i class="fas fa-plus-circle me-2"></i>Request Your First Quotation
+                        </a>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

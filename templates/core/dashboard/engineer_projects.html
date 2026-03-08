@@ -1,0 +1,90 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Assigned Projects - Engineer Dashboard{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="row">
+        <!-- Sidebar -->
+        <div class="col-md-3 col-lg-2 px-0">
+            <div class="dashboard-sidebar bg-dark text-white min-vh-100">
+                <div class="sidebar-header p-4">
+                    <h5 class="mb-0">Engineer Dashboard</h5>
+                    <small>Welcome, {{ user.get_full_name|default:user.username }}</small>
+                </div>
+                <nav class="nav flex-column">
+                    <a class="nav-link text-white" href="{% url 'engineer_dashboard' %}">
+                        <i class="fas fa-tachometer-alt me-2"></i>Dashboard
+                    </a>
+                    <a class="nav-link text-white active bg-primary" href="{% url 'engineer_projects' %}">
+                        <i class="fas fa-building me-2"></i>Assigned Projects
+                    </a>
+                    <a class="nav-link text-white" href="{% url 'profile' %}">
+                        <i class="fas fa-user-circle me-2"></i>Profile
+                    </a>
+                </nav>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="col-md-9 col-lg-10">
+            <div class="dashboard-content p-4">
+                <!-- Header -->
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h2>Assigned Projects</h2>
+                </div>
+
+                <!-- Projects Grid -->
+                <div class="row g-4">
+                    {% for project in projects %}
+                    <div class="col-md-6 col-lg-4">
+                        <div class="card h-100 shadow-sm">
+                            <div class="card-body">
+                                <h5 class="card-title">{{ project.name }}</h5>
+                                <p class="card-text text-muted">{{ project.description|truncatechars:80 }}</p>
+                                
+                                <div class="mb-3">
+                                    <span class="badge {% if project.status == 'completed' %}bg-success{% elif project.status == 'in_progress' %}bg-primary{% elif project.status == 'on_hold' %}bg-warning{% else %}bg-secondary{% endif %}">
+                                        {{ project.get_status_display }}
+                                    </span>
+                                    <span class="badge bg-info">{{ project.progress_percentage }}% Complete</span>
+                                </div>
+
+                                <div class="progress mb-3" style="height: 8px;">
+                                    <div class="progress-bar" role="progressbar" style="width: {{ project.progress_percentage }}%;"></div>
+                                </div>
+
+                                <div class="small text-muted">
+                                    <p class="mb-1"><i class="fas fa-user"></i> Client: {{ project.client.get_full_name }}</p>
+                                    <p class="mb-1"><i class="fas fa-calendar"></i> Start: {{ project.start_date|date:"M d, Y" }}</p>
+                                    <p class="mb-1"><i class="fas fa-flag-checkered"></i> End: {{ project.expected_end_date|date:"M d, Y" }}</p>
+                                </div>
+                            </div>
+                            <div class="card-footer bg-white border-0 pb-3">
+                                <a href="{% url 'engineer_update_project' project.id %}" class="btn btn-primary w-100 mb-2">
+                                    <i class="fas fa-chart-line me-2"></i>Update Progress
+                                </a>
+                                <a href="{% url 'engineer_project_detail' project.id %}" class="btn btn-outline-secondary w-100">
+                                    <i class="fas fa-eye me-2"></i>View Details
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div class="col-12 text-center py-5">
+                        <i class="fas fa-building fa-4x text-muted mb-3"></i>
+                        <h3>No Projects Assigned</h3>
+                        <p class="text-muted">You haven't been assigned to any projects yet.</p>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

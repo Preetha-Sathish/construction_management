@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Project Update Notification</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            margin: 0;
+            padding: 0;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .header {
+            background: linear-gradient(135deg, #0d6efd, #0b5ed7);
+            color: white;
+            padding: 30px;
+            text-align: center;
+            border-radius: 10px 10px 0 0;
+        }
+        .header h1 {
+            margin: 0;
+            font-size: 28px;
+        }
+        .header p {
+            margin: 10px 0 0;
+            opacity: 0.9;
+        }
+        .content {
+            background: #f8f9fa;
+            padding: 30px;
+            border-radius: 0 0 10px 10px;
+        }
+        .project-details {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .project-details h2 {
+            margin-top: 0;
+            color: #0d6efd;
+        }
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin: 20px 0;
+        }
+        .info-item {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+        }
+        .info-item .label {
+            font-size: 14px;
+            color: #6c757d;
+            margin-bottom: 5px;
+        }
+        .info-item .value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #0d6efd;
+        }
+        .progress-container {
+            margin: 20px 0;
+        }
+        .progress-bar {
+            height: 20px;
+            background: #e9ecef;
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(135deg, #0d6efd, #0b5ed7);
+            border-radius: 10px;
+            transition: width 0.3s ease;
+        }
+        .status-badge {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: 500;
+            font-size: 14px;
+        }
+        .status-completed { background: #d4edda; color: #155724; }
+        .status-progress { background: #cce5ff; color: #004085; }
+        .status-hold { background: #fff3cd; color: #856404; }
+        .status-cancelled { background: #f8d7da; color: #721c24; }
+        .remarks {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+        .button {
+            display: inline-block;
+            padding: 12px 30px;
+            background: #0d6efd;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            font-weight: 500;
+            margin-top: 20px;
+        }
+        .button:hover {
+            background: #0b5ed7;
+        }
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            padding: 20px;
+            color: #6c757d;
+            font-size: 14px;
+            border-top: 1px solid #dee2e6;
+        }
+        @media only screen and (max-width: 600px) {
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+            .header h1 {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏗️ BuildNest Pro</h1>
+            <p>Project Update Notification</p>
+        </div>
+        
+        <div class="content">
+            <p>Dear <strong>{{ client_name }}</strong>,</p>
+            
+            <p>There's an update on your project at BuildNest Pro. Here are the latest details:</p>
+            
+            <div class="project-details">
+                <h2>{{ project_name }}</h2>
+                
+                <div class="info-grid">
+                    <div class="info-item">
+                        <div class="label">Previous Status</div>
+                        <div class="value">
+                            <span class="status-badge status-{{ old_status }}">
+                                {{ old_status|title }}
+                            </span>
+                        </div>
+                    </div>
+                    <div class="info-item">
+                        <div class="label">New Status</div>
+                        <div class="value">
+                            <span class="status-badge status-{{ new_status }}">
+                                {{ new_status|title }}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="progress-container">
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+                        <span>Progress</span>
+                        <span>
+                            <strong>{{ old_progress }}%</strong> 
+                            <i class="fas fa-arrow-right"></i> 
+                            <strong>{{ new_progress }}%</strong>
+                        </span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: {{ new_progress }}%;"></div>
+                    </div>
+                </div>
+                
+                {% if remarks %}
+                <div class="remarks">
+                    <strong>📝 Admin Remarks:</strong>
+                    <p style="margin: 10px 0 0;">{{ remarks }}</p>
+                </div>
+                {% endif %}
+                
+                <p style="margin: 20px 0 0; color: #6c757d; font-size: 14px;">
+                    <i class="fas fa-user-clock"></i> 
+                    Updated by: {{ updated_by }} at {{ update_time|date:"F j, Y, g:i a" }}
+                </p>
+            </div>
+            
+            <p>You can view more details about your project by logging into your dashboard:</p>
+            
+            <div style="text-align: center;">
+                <a href="{{ project_url }}" class="button">
+                    View Project Dashboard
+                </a>
+            </div>
+            
+            <p style="margin-top: 20px;">
+                If you have any questions about this update, please don't hesitate to contact our support team.
+            </p>
+            
+            <p>
+                Best regards,<br>
+                <strong>The BuildNest Pro Team</strong>
+            </p>
+        </div>
+        
+        <div class="footer">
+            <p>© {% now "Y" %} BuildNest Pro. All rights reserved.</p>
+            <p>
+                123 Construction Avenue, Building City, ST 12345<br>
+                <a href="mailto:support@buildnestpro.com" style="color: #0d6efd;">support@buildnestpro.com</a> | 
+                <a href="tel:+15551234567" style="color: #0d6efd;">+1 (555) 123-4567</a>
+            </p>
+            <p style="font-size: 12px;">
+                This email was sent to {{ client_email }}. 
+                You're receiving this because you have a project with BuildNest Pro.
+            </p>
+        </div>
+    </div>
+</body>
+</html>

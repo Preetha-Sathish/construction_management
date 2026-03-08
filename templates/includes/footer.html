@@ -1,0 +1,56 @@
+<footer class="bg-dark text-light pt-5 pb-4 mt-5">
+    <div class="container">
+        <div class="row">
+            <div class="col-md-4">
+                <h5>{{ SITE_NAME }}</h5>
+                <p class="text-muted">{{ SITE_TAGLINE }}</p>
+                <p><i class="fas fa-map-marker-alt"></i> 123 Construction Ave, Building City, ST 12345</p>
+                <p><i class="fas fa-phone"></i> +1 (555) 123-4567</p>
+                <p><i class="fas fa-envelope"></i> info@buildnestpro.com</p>
+            </div>
+            <div class="col-md-2">
+                <h5>Quick Links</h5>
+                <ul class="list-unstyled">
+                    <li><a href="{% url 'home' %}" class="text-muted text-decoration-none">Home</a></li>
+                    <li><a href="{% url 'about' %}" class="text-muted text-decoration-none">About</a></li>
+                    <li><a href="{% url 'services' %}" class="text-muted text-decoration-none">Services</a></li>
+                    <li><a href="{% url 'public_projects' %}" class="text-muted text-decoration-none">Projects</a></li>
+                    <li><a href="{% url 'contact' %}" class="text-muted text-decoration-none">Contact</a></li>
+                </ul>
+            </div>
+            <div class="col-md-3">
+                <h5>Our Services</h5>
+                <ul class="list-unstyled">
+                    <li><a href="#" class="text-muted text-decoration-none">Residential Construction</a></li>
+                    <li><a href="#" class="text-muted text-decoration-none">Commercial Building</a></li>
+                    <li><a href="#" class="text-muted text-decoration-none">Renovation & Remodeling</a></li>
+                    <li><a href="#" class="text-muted text-decoration-none">Project Management</a></li>
+                    <li><a href="#" class="text-muted text-decoration-none">Architectural Design</a></li>
+                </ul>
+            </div>
+            <div class="col-md-3">
+                <h5>Follow Us</h5>
+                <div class="social-links">
+                    <a href="#" class="text-light me-3"><i class="fab fa-facebook fa-2x"></i></a>
+                    <a href="#" class="text-light me-3"><i class="fab fa-twitter fa-2x"></i></a>
+                    <a href="#" class="text-light me-3"><i class="fab fa-linkedin fa-2x"></i></a>
+                    <a href="#" class="text-light me-3"><i class="fab fa-instagram fa-2x"></i></a>
+                </div>
+                <hr class="bg-light">
+                <h5>Newsletter</h5>
+                <form class="mt-2">
+                    <div class="input-group">
+                        <input type="email" class="form-control" placeholder="Your Email">
+                        <button class="btn btn-primary" type="button">Subscribe</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        <hr class="bg-light">
+        <div class="row">
+            <div class="col text-center">
+                <p class="mb-0">&copy; {% now "Y" %} {{ SITE_NAME }}. All rights reserved.</p>
+            </div>
+        </div>
+    </div>
+</footer>

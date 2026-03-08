@@ -1,0 +1,230 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Manage Projects - Admin Dashboard{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="row">
+        <!-- Sidebar -->
+        <div class="col-md-3 col-lg-2 px-0">
+            <div class="dashboard-sidebar bg-dark text-white min-vh-100">
+                <div class="sidebar-header p-4">
+                    <h5 class="mb-0">Admin Dashboard</h5>
+                    <small>Welcome, {{ user.get_full_name|default:user.username }}</small>
+                </div>
+                <nav class="nav flex-column">
+                    <a class="nav-link text-white" href="{% url 'admin_dashboard' %}">
+                        <i class="fas fa-tachometer-alt me-2"></i>Dashboard
+                    </a>
+                    <a class="nav-link text-white" href="{% url 'admin_clients' %}">
+                        <i class="fas fa-users me-2"></i>Manage Clients
+                    </a>
+                    <a class="nav-link text-white active bg-primary" href="{% url 'admin_projects' %}">
+                        <i class="fas fa-building me-2"></i>Manage Projects
+                    </a>
+                    <a class="nav-link text-white" href="{% url 'admin_quotations' %}">
+                        <i class="fas fa-file-invoice me-2"></i>Quotations
+                    </a>
+                    <a class="nav-link text-white" href="{% url 'admin_inquiries' %}">
+                        <i class="fas fa-envelope me-2"></i>Inquiries
+                    </a>
+                    <a class="nav-link text-white" href="{% url 'profile' %}">
+                        <i class="fas fa-user-circle me-2"></i>Profile
+                    </a>
+                </nav>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="col-md-9 col-lg-10">
+            <div class="dashboard-content p-4">
+                <!-- Header -->
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h2>Manage Projects</h2>
+                    <a href="{% url 'admin_add_project' %}" class="btn btn-primary">
+                        <i class="fas fa-plus-circle me-2"></i>Add New Project
+                    </a>
+                </div>
+
+                <!-- Filters -->
+                <div class="card shadow-sm mb-4">
+                    <div class="card-body">
+                        <form method="get" class="row g-3">
+                            <div class="col-md-4">
+                                <label class="form-label">Filter by Status</label>
+                                <select name="status" class="form-select">
+                                    <option value="">All Status</option>
+                                    {% for status_value, status_label in status_choices %}
+                                    <option value="{{ status_value }}" {% if request.GET.status == status_value %}selected{% endif %}>
+                                        {{ status_label }}
+                                    </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Filter by Client</label>
+                                <select name="client" class="form-select">
+                                    <option value="">All Clients</option>
+                                    {% for client in clients %}
+                                    <option value="{{ client.id }}" {% if request.GET.client == client.id|stringformat:"i" %}selected{% endif %}>
+                                        {{ client.get_full_name|default:client.username }}
+                                    </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-md-4 d-flex align-items-end">
+                                <button type="submit" class="btn btn-primary w-100">Apply Filters</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Projects Table -->
+                <div class="card shadow-sm">
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Project Name</th>
+                                        <th>Client</th>
+                                        <th>Engineer</th>
+                                        <th>Status</th>
+                                        <th>Progress</th>
+                                        <th>Start Date</th>
+                                        <th>End Date</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for project in projects %}
+                                    <tr>
+                                        <td>#{{ project.id }}</td>
+                                        <td><strong>{{ project.name }}</strong></td>
+                                        <td>{{ project.client.get_full_name|default:project.client.username }}</td>
+                                        <td>
+                                            {% if project.assigned_engineer %}
+                                                {{ project.assigned_engineer.get_full_name|default:project.assigned_engineer.username }}
+                                            {% else %}
+                                                <span class="text-muted">Not Assigned</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            <span class="badge {% if project.status == 'completed' %}bg-success{% elif project.status == 'in_progress' %}bg-primary{% elif project.status == 'on_hold' %}bg-warning{% elif project.status == 'cancelled' %}bg-danger{% else %}bg-secondary{% endif %}">
+                                                {{ project.get_status_display }}
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <div class="progress" style="height: 5px;">
+                                                <div class="progress-bar" role="progressbar" style="width: {{ project.progress_percentage }}%;"></div>
+                                            </div>
+                                            <small>{{ project.progress_percentage }}%</small>
+                                        </td>
+                                        <td>{{ project.start_date|date:"M d, Y" }}</td>
+                                        <td>
+                                            {{ project.expected_end_date|date:"M d, Y" }}
+                                            {% if project.is_overdue %}
+                                            <span class="badge bg-danger">Overdue</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            <div class="btn-group btn-group-sm">
+                                                <a href="{% url 'admin_edit_project' project.id %}" class="btn btn-outline-primary" title="Edit">
+                                                    <i class="fas fa-edit"></i>
+                                                </a>
+                                                <a href="{% url 'admin_update_progress' project.id %}" class="btn btn-outline-success" title="Update Progress">
+                                                    <i class="fas fa-chart-line"></i>
+                                                </a>
+                                                <a href="{% url 'client_project_detail' project.id %}" class="btn btn-outline-info" title="View">
+                                                    <i class="fas fa-eye"></i>
+                                                </a>
+                                                <button type="button" class="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#deleteModal{{ project.id }}" title="Delete">
+                                                    <i class="fas fa-trash"></i>
+                                                </button>
+                                            </div>
+
+                                            <!-- Delete Modal -->
+                                            <div class="modal fade" id="deleteModal{{ project.id }}" tabindex="-1">
+                                                <div class="modal-dialog">
+                                                    <div class="modal-content">
+                                                        <div class="modal-header">
+                                                            <h5 class="modal-title">Delete Project</h5>
+                                                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                                        </div>
+                                                        <div class="modal-body">
+                                                            <p>Are you sure you want to delete project <strong>{{ project.name }}</strong>?</p>
+                                                            <p class="text-danger"><small>This action cannot be undone. All associated data will be deleted.</small></p>
+                                                        </div>
+                                                        <div class="modal-footer">
+                                                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                                                            <form method="post" action="{% url 'admin_delete_project' project.id %}" class="d-inline">
+                                                                {% csrf_token %}
+                                                                <button type="submit" class="btn btn-danger">Delete</button>
+                                                            </form>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    {% empty %}
+                                    <tr>
+                                        <td colspan="9" class="text-center py-4">
+                                            <i class="fas fa-building fa-3x text-muted mb-3"></i>
+                                            <h5>No Projects Found</h5>
+                                            <p class="text-muted">Get started by adding your first project.</p>
+                                            <a href="{% url 'admin_add_project' %}" class="btn btn-primary">
+                                                <i class="fas fa-plus-circle me-2"></i>Add New Project
+                                            </a>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Pagination -->
+                        {% if projects.has_other_pages %}
+                        <nav aria-label="Page navigation" class="mt-4">
+                            <ul class="pagination justify-content-center">
+                                {% if projects.has_previous %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ projects.previous_page_number }}{% if request.GET.status %}&status={{ request.GET.status }}{% endif %}{% if request.GET.client %}&client={{ request.GET.client }}{% endif %}">
+                                        <span aria-hidden="true">&laquo;</span>
+                                    </a>
+                                </li>
+                                {% endif %}
+
+                                {% for num in projects.paginator.page_range %}
+                                    {% if projects.number == num %}
+                                    <li class="page-item active"><span class="page-link">{{ num }}</span></li>
+                                    {% elif num > projects.number|add:'-3' and num < projects.number|add:'3' %}
+                                    <li class="page-item">
+                                        <a class="page-link" href="?page={{ num }}{% if request.GET.status %}&status={{ request.GET.status }}{% endif %}{% if request.GET.client %}&client={{ request.GET.client }}{% endif %}">{{ num }}</a>
+                                    </li>
+                                    {% endif %}
+                                {% endfor %}
+
+                                {% if projects.has_next %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ projects.next_page_number }}{% if request.GET.status %}&status={{ request.GET.status }}{% endif %}{% if request.GET.client %}&client={{ request.GET.client }}{% endif %}">
+                                        <span aria-hidden="true">&raquo;</span>
+                                    </a>
+                                </li>
+                                {% endif %}
+                            </ul>
+                        </nav>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
